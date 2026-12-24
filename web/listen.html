@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ฟังเทียบ · Thai Voice</title>
+<style>
+:root{--bg:#fff;--alt:#f5f5f7;--ink:#1d1d1f;--mute:#6e6e73;--line:#d2d2d7;--card:#fff;--blue:#0071e3;--ok:#1d8a3e;--warn:#b25e00;--bad:#d70015;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","Sukhumvit Set","Thonburi",sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--alt:#161617;--ink:#f5f5f7;--mute:#a1a1a6;--line:#424245;--card:#1d1d1f;--blue:#2997ff;--ok:#30d158;--warn:#ff9f0a;--bad:#ff453a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--alt);color:var(--ink);font:400 17px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 55%,transparent);outline-offset:2px}
+.wrap{max-width:820px;margin:0 auto;padding:0 24px}
+nav{position:sticky;top:0;z-index:10;height:48px;background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent)}
+nav .wrap{height:100%;display:flex;align-items:center;justify-content:space-between}
+nav b{font-weight:600;font-size:19px}
+nav a{color:var(--ink);text-decoration:none;font-size:13px;opacity:.82}
+#saved{font-size:12px;color:var(--mute)}
+header{text-align:center;padding:60px 0 36px}
+h1{font-size:clamp(34px,5.4vw,52px);line-height:1.1;font-weight:700;letter-spacing:-.02em;margin:0}
+header p{font-size:19px;color:var(--mute);margin:12px auto 0;max-width:560px;text-wrap:balance;line-height:1.4}
+.group{background:var(--card);border-radius:18px;padding:24px;margin-bottom:16px}
+.who{font-size:13px;color:var(--mute)}
+.text{font-size:19px;font-weight:600;margin:2px 0 14px;line-height:1.4}
+.clip{display:grid;grid-template-columns:auto 30px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.n.new{color:var(--blue);font-size:12px;font-weight:600}
+.n{font-size:15px;color:var(--mute);text-align:center;font-variant-numeric:tabular-nums}
+.play{width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center}
+.play svg{width:14px;height:14px;fill:currentColor}
+.wave{display:flex;align-items:center;gap:2px;height:32px;cursor:pointer}
+.wave i{flex:1;min-width:1px;border-radius:2px;background:color-mix(in srgb,var(--mute) 55%,transparent)}
+.wave i.p{background:var(--blue)}
+.rate{display:flex;background:var(--alt);border-radius:10px;padding:2px;gap:2px}
+.rate button{height:32px;padding:0 12px;border-radius:8px;font-size:14px;white-space:nowrap}
+.rate button[aria-pressed=true]{color:#fff;font-weight:500}
+.rate button[data-v="3"][aria-pressed=true]{background:var(--ok)}
+.rate button[data-v="2"][aria-pressed=true]{background:var(--warn)}
+.rate button[data-v="1"][aria-pressed=true]{background:var(--bad)}
+h2{font-size:21px;font-weight:600;margin:0 0 4px}
+.small{font-size:14px;color:var(--mute);margin:0 0 14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{height:36px;padding:0 16px;border-radius:18px;border:1px solid var(--line);font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+textarea{width:100%;min-height:88px;border:1px solid var(--line);border-radius:12px;background:transparent;padding:12px;font-size:15px;resize:vertical}
+footer{padding:20px 0 60px;font-size:13px;color:var(--mute);text-align:center}
+@media(max-width:640px){.clip{grid-template-columns:auto 20px 1fr}.rate{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><b>ฟังเทียบ</b><span id="saved"></span><a href="/">กลับหน้าหลัก</a></div></nav>
+<header><div class="wrap">
+  <h1>เสียงไหนดีกว่ากัน</h1>
+  <p>บทเดียวกัน สร้างด้วย 5 วิธี สลับลำดับไว้ ฟังแล้วให้คะแนนตามหู ไม่ต้องครบทุกข้อ ระบบบันทึกให้เอง</p>
+</div></header>
+<div class="wrap" id="groups"></div>
+<div class="wrap"><div class="group">
+  <h2>ที่ยังไม่ดีคืออะไร</h2>
+  <p class="small">เลือกได้หลายข้อ ข้อมูลนี้บอกว่าต้องแก้ตรงไหนก่อน</p>
+  <div class="chips" id="issues"></div>
+  <textarea id="note" placeholder="อธิบายเพิ่ม เช่น เสียงที่ชอบเป็นแบบไหน หรือท่อนไหนฟังแล้วสะดุด"></textarea>
+</div></div>
+<footer>คะแนนเก็บในเครื่องนี้ที่ lab/ratings.json</footer>
+<script>
+const $ = s => document.querySelector(s);
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const ICON = { play: '<svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg>', pause: '<svg viewBox="0 0 16 16"><path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"/></svg>' };
+const ISSUES = ['เหมือนหุ่นยนต์', 'อ่านคำผิด', 'วรรณยุกต์เพี้ยน', 'จังหวะแปลก', 'น้ำเสียงเรียบ ไม่มีอารมณ์', 'เสียงแตกหรือมีเสียงรบกวน', 'เสียงไม่เหมือนคนไทย', 'เสียงเปลี่ยนไปมา'];
+const audio = new Audio(); let active = null, R = { clips: {}, issues: [], note: '' }, timer;
+audio.onplay = () => active && (active.btn.innerHTML = ICON.pause);
+audio.onpause = audio.onended = () => active && (active.btn.innerHTML = ICON.play);
+audio.ontimeupdate = () => active && active.paint();
+function player(btn, wave, src, peaks) {
+  btn.innerHTML = ICON.play;
+  wave.replaceChildren(...peaks.map(p => el('i', { style: `height:${Math.max(8, p * 100)}%` })));
+  const me = { btn };
+  me.paint = () => { const k = audio.duration ? audio.currentTime / audio.duration : 0; [...wave.children].forEach((b, i) => b.classList.toggle('p', active === me && i / peaks.length < k)); };
+  const start = () => { if (active && active !== me) { const old = active; old.btn.innerHTML = ICON.play; active = me; old.paint(); } active = me; if (audio.dataset.src !== src) { audio.src = src; audio.dataset.src = src; } audio.play(); };
+  btn.onclick = () => active === me && !audio.paused ? audio.pause() : start();
+  wave.onclick = start;
+}
+function save() {
+  clearTimeout(timer); $('#saved').textContent = '';
+  timer = setTimeout(async () => { await fetch('/api/lab/ratings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(R) }); const n = Object.keys(R.clips).length; $('#saved').textContent = `บันทึกแล้ว ${n} เสียง`; }, 400);
+}
+(async () => {
+  const d = await (await fetch('/api/lab')).json();
+  R = Object.assign(R, d.ratings);
+  const names = { ton: 'เสียงชาย', prae: 'เสียงหญิง' };
+  $('#groups').replaceChildren(...d.groups.map(g => el('div', { className: 'group' },
+    el('div', { className: 'who', textContent: names[g.voice] || g.voice }), el('div', { className: 'text', textContent: g.text }),
+    ...g.clips.map((c, i) => {
+      const btn = el('button', { className: 'play', ariaLabel: `เล่นเสียงที่ ${i + 1}` }), wave = el('div', { className: 'wave' });
+      player(btn, wave, `/lab/${c.id}.wav`, c.peaks);
+      const rate = el('div', { className: 'rate' }, ...[[3, 'ดี'], [2, 'พอใช้'], [1, 'ไม่ดี']].map(([v, label]) => { const b = el('button', { textContent: label }); b.dataset.v = v;
+        b.onclick = () => { R.clips[c.id] === v ? delete R.clips[c.id] : R.clips[c.id] = v; paint(); save(); }; return b; }));
+      const paint = () => [...rate.children].forEach(b => b.setAttribute('aria-pressed', R.clips[c.id] == b.dataset.v));
+      paint();
+      return el('div', { className: 'clip' }, btn, el('span', { className: 'n' + (c.new ? ' new' : ''), textContent: c.new ? 'ใหม่' : i + 1 }), wave, rate);
+    }))));
+  if (!d.groups.length) $('#groups').append(el('div', { className: 'group', textContent: 'ยังไม่มีเสียงให้ฟังเทียบ' }));
+  $('#issues').replaceChildren(...ISSUES.map(t => { const b = el('button', { className: 'chip', textContent: t }); const paint = () => b.setAttribute('aria-pressed', R.issues.includes(t));
+    b.onclick = () => { R.issues = R.issues.includes(t) ? R.issues.filter(x => x !== t) : [...R.issues, t]; paint(); save(); }; paint(); return b; }));
+  $('#note').value = R.note || ''; $('#note').oninput = e => { R.note = e.target.value; save(); };
+})();
+</script>
+</body>
+</html>
