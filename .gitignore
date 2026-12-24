@@ -1,5 +1,5 @@
 # secrets and local state
-.gemini_key
+.gemini_key*
 server.log
 library/
 lab/

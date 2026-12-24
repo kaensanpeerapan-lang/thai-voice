@@ -79,8 +79,12 @@ def key():
 
 
 def save_key(k):
-    KEY_FILE.write_text(k.strip())
-    KEY_FILE.chmod(0o600)
+    tmp = KEY_FILE.with_suffix(".tmp")
+    tmp.unlink(missing_ok=True)
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)  # private from the first byte
+    with os.fdopen(fd, "w") as f:
+        f.write(k.strip())
+    os.replace(tmp, KEY_FILE)
 
 
 def _call(path, body=None, k=None, timeout=120):

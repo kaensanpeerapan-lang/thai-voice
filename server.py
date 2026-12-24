@@ -11,8 +11,9 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 from pydantic import BaseModel, Field
 
 import engine as E
@@ -171,6 +172,25 @@ def run(job):
 
 
 app = FastAPI(title="Thai Voice")
+OWN_ORIGINS = {"http://127.0.0.1:8787", "http://localhost:8787"}
+
+
+@app.middleware("http")
+async def own_pages_only(request, call_next):
+    """Refuse changes asked for by another website open in the user's browser.
+
+    The app has no login, so any page could otherwise spend Gemini quota, replace the key or delete
+    files by posting to this port. Browsers label such requests; tools like cli.py send no label.
+    """
+    if request.method not in ("GET", "HEAD", "OPTIONS"):
+        origin, site = request.headers.get("origin"), request.headers.get("sec-fetch-site")
+        if (origin and origin not in OWN_ORIGINS) or site in ("cross-site", "same-site"):
+            return JSONResponse({"detail": "คำขอนี้มาจากเว็บอื่น จึงถูกปฏิเสธ"}, status_code=403)
+    return await call_next(request)
+
+
+# A page on another domain that re-points its name at 127.0.0.1 still sends its own Host header.
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
 
 
 @app.on_event("startup")
