@@ -74,3 +74,12 @@ app. The key is stored in `.gemini_key` in this folder, which git ignores.
 
 VoxCPM2 by OpenBMB (Apache-2.0), run through [mlx-audio](https://github.com/Blaizzy/mlx-audio).
 Whisper by OpenAI (MIT), run through mlx-whisper. Gemini TTS by Google.
+
+## Contributing
+
+Fork the repository, make your change on a branch, and open a pull request. Please say what you tested.
+Never commit a `.gemini_key` file or any API key.
+
+## License
+
+MIT. See [LICENSE](LICENSE). The models and services it uses keep their own licences and terms.
